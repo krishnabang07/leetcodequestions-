@@ -1,0 +1,257 @@
+find minimum in rotated sorted array? 
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int left = 0, right = nums.size() - 1;
+
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+
+            // Minimum is in right half
+            if (nums[mid] > nums[right]) {
+                left = mid + 1;
+            }
+            // Minimum is in left half including mid
+            else {
+                right = mid;
+            }
+        }
+
+        return nums[left];
+    }
+};
+***********************************************************************************************************************************************************************
+write a program of maximum move to make complementary ?
+class Solution {
+public:
+    int minMoves(vector<int>& nums, int limit) {
+        int n = nums.size();
+
+        vector<int> diff(2 * limit + 2, 0);
+
+        for (int i = 0; i < n / 2; i++) {
+            int a = nums[i];
+            int b = nums[n - 1 - i];
+
+            int low = min(a, b) + 1;
+            int high = max(a, b) + limit;
+            int sum = a + b;
+
+            // Default: 2 moves
+            diff[2] += 2;
+
+            // 1 move range
+            diff[low] -= 1;
+            diff[high + 1] += 1;
+
+            // 0 move at exact sum
+            diff[sum] -= 1;
+            diff[sum + 1] += 1;
+        }
+
+        int ans = INT_MAX;
+        int moves = 0;
+
+        for (int s = 2; s <= 2 * limit; s++) {
+            moves += diff[s];
+            ans = min(ans, moves);
+        }
+
+        return ans;
+    }
+};
+*******************************************************************************************************************************************************************
+find minimum initial energy to finish task?
+class Solution {
+public:
+    static bool cmp(vector<int>& a, vector<int>& b) {
+        return (a[1] - a[0]) > (b[1] - b[0]);
+    }
+
+    int minimumEffort(vector<vector<int>>& tasks) {
+
+        // Sort by extra energy needed
+        sort(tasks.begin(), tasks.end(), cmp);
+
+        int energy = 0;
+        int current = 0;
+
+        for (auto& t : tasks) {
+            int actual = t[0];
+            int minimum = t[1];
+
+            // Increase initial energy if needed
+            if (current < minimum) {
+                energy += (minimum - current);
+                current = minimum;
+            }
+
+            // Complete task
+            current -= actual;
+        }
+
+        return energy;
+    }
+};
+*******************************************************************************************************************************************************************
+find maximum numberof jumps to reach the last index?
+class Solution {
+public:
+    static bool cmp(vector<int>& a, vector<int>& b) {
+        return (a[1] - a[0]) > (b[1] - b[0]);
+    }
+
+    int minimumEffort(vector<vector<int>>& tasks) {
+
+        // Sort by extra energy needed
+        sort(tasks.begin(), tasks.end(), cmp);
+
+        int energy = 0;
+        int current = 0;
+
+        for (auto& t : tasks) {
+            int actual = t[0];
+            int minimum = t[1];
+
+            // Increase initial energy if needed
+            if (current < minimum) {
+                energy += (minimum - current);
+                current = minimum;
+            }
+
+            // Complete task
+            current -= actual;
+        }
+
+        return energy;
+    }
+};
+*******************************************************************************************************************************************************************
+find rotate a image ?
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+
+        // Transpose matrix
+        for(int i = 0; i < n; i++) {
+            for(int j = i + 1; j < n; j++) {
+                swap(matrix[i][j], matrix[j][i]);
+            }
+        }
+
+        // Reverse each row
+        for(int i = 0; i < n; i++) {
+            reverse(matrix[i].begin(), matrix[i].end());
+        }
+    }
+};
+*******************************************************************************************************************************************************************
+find a rotate of function?
+class Solution {
+public:
+    int maxRotateFunction(vector<int>& nums) {
+        int n = nums.size();
+        long sum = 0;
+        long f = 0;
+
+        for(int i = 0; i < n; i++) {
+            sum += nums[i];
+            f += (long)i * nums[i];
+        }
+        long ans = f;
+        for(int k = 1; k < n; k++) {
+            f = f + sum - (long)n * nums[n - k];
+            ans = max(ans, f);
+        }
+        return ans;
+    }
+};
+*********************************************************************************************************************************************************************
+write a progran of stack implement using linklist?
+class Solution {
+public:
+    long long maximumScore(vector<vector<int>>& grid) {
+
+        int n = grid.size();
+
+        vector<vector<long long>> prefix(
+            n,
+            vector<long long>(n + 1, 0)
+        );
+
+        // prefix sums
+        for(int col = 0; col < n; col++) {
+
+            for(int row = 0; row < n; row++) {
+
+                prefix[col][row + 1] =
+                    prefix[col][row] + grid[row][col];
+            }
+        }
+
+        // dp[a][b]
+        // a = previous column black height
+        // b = current column black height
+
+        vector<vector<long long>> dp(
+            n + 1,
+            vector<long long>(n + 1, 0)
+        );
+
+        for(int col = 1; col < n; col++) {
+
+            vector<vector<long long>> ndp(
+                n + 1,
+                vector<long long>(n + 1, 0)
+            );
+
+            for(int prev = 0; prev <= n; prev++) {
+
+                for(int cur = 0; cur <= n; cur++) {
+
+                    long long gain = 0;
+
+                    // current taller
+                    if(cur > prev) {
+
+                        gain =
+                            prefix[col - 1][cur]
+                            - prefix[col - 1][prev];
+                    }
+
+                    // previous taller
+                    else {
+
+                        gain =
+                            prefix[col][prev]
+                            - prefix[col][cur];
+                    }
+
+                    for(int last = 0; last <= n; last++) {
+
+                        ndp[cur][prev] = max(
+                            ndp[cur][prev],
+                            dp[prev][last] + gain
+                        );
+                    }
+                }
+            }
+
+            dp = ndp;
+        }
+
+        long long ans = 0;
+
+        for(int i = 0; i <= n; i++) {
+
+            for(int j = 0; j <= n; j++) {
+
+                ans = max(ans, dp[i][j]);
+            }
+        }
+
+        return ans;
+    }
+};
+*******************************************************************************************************************************************************************
